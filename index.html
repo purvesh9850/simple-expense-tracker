@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simple Expense Tracker</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #f4f6f8; margin: 0; padding: 24px; display: flex; justify-content: center; }
+    .card { background: #fff; width: 100%; max-width: 500px; padding: 24px; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+    h1 { margin: 0 0 8px; font-size: 24px; color: #1f2937; }
+    .total { font-size: 20px; font-weight: 700; color: #059669; margin-bottom: 16px; }
+    .grid { display: grid; grid-template-columns: 1fr 120px auto; gap: 8px; margin-bottom: 16px; }
+    input, select { padding: 10px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; }
+    button { padding: 10px 14px; border: none; border-radius: 8px; background: #059669; color: #fff; font-weight: 600; cursor: pointer; }
+    button:hover { background: #047857; }
+    ul { list-style: none; padding: 0; margin: 0; }
+    li { display: flex; justify-content: space-between; align-items: center; padding: 10px 8px; border-bottom: 1px solid #e5e7eb; }
+    .del { background: #ef4444; padding: 5px 10px; font-size: 12px; }
+    .amt { font-weight: 600; margin-right: 10px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Expense Tracker</h1>
+    <div class="total" id="total">Total Spent: ₹0.00</div>
+    <div class="grid">
+      <input id="desc" type="text" placeholder="Item (e.g., Coffee)" />
+      <input id="amount" type="number" step="0.01" placeholder="Amount" />
+      <button id="addBtn">Add</button>
+    </div>
+    <ul id="list"></ul>
+  </div>
+  <script>
+    const descInput = document.getElementById('desc');
+    const amountInput = document.getElementById('amount');
+    const addBtn = document.getElementById('addBtn');
+    const list = document.getElementById('list');
+    const totalEl = document.getElementById('total');
+
+    let items = JSON.parse(localStorage.getItem('simple_expenses') || '[]');
+
+    function render() {
+      localStorage.setItem('simple_expenses', JSON.stringify(items));
+      list.innerHTML = '';
+      let total = 0;
+      items.forEach((item, i) => {
+        total += item.amount;
+        const li = document.createElement('li');
+        const label = document.createElement('span');
+        label.textContent = item.desc;
+
+        const right = document.createElement('div');
+        const amt = document.createElement('span');
+        amt.className = 'amt';
+        amt.textContent = `₹${item.amount.toFixed(2)}`;
+
+        const del = document.createElement('button');
+        del.className = 'del';
+        del.textContent = 'Remove';
+        del.onclick = () => { items.splice(i, 1); render(); };
+
+        right.appendChild(amt);
+        right.appendChild(del);
+        li.appendChild(label);
+        li.appendChild(right);
+        list.appendChild(li);
+      });
+      totalEl.textContent = `Total Spent: ₹${total.toFixed(2)}`;
+    }
+
+    addBtn.onclick = () => {
+      const desc = descInput.value.trim();
+      const amount = parseFloat(amountInput.value);
+      if (!desc || isNaN(amount) || amount <= 0) return;
+      items.push({ desc, amount });
+      descInput.value = '';
+      amountInput.value = '';
+      render();
+    };
+    render();
+  </script>
+</body>
+</html>
